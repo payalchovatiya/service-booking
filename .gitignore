@@ -1,0 +1,21 @@
+.DS_Store
+*.zip
+
+# Environment files
+.env
+backend/.env
+frontend/.env
+
+# Dependencies
+backend/vendor/
+frontend/node_modules/
+
+# Build and cache
+frontend/dist/
+frontend/.angular/
+backend/bootstrap/cache/*.php
+backend/storage/framework/*
+backend/storage/logs/*
+
+# Runtime files
+backend/database/database.sqlite

@@ -1,0 +1,109 @@
+<main class="container">
+  <h1>Service Booking</h1>
+  <p class="subtitle">Browse published services and request a booking.</p>
+
+  <section class="panel">
+    <div class="panel-header">
+      <h2>Published Services</h2>
+      <button type="button" (click)="fetchServices()">Refresh</button>
+    </div>
+
+    @if (isServicesLoading) {
+      <p>Loading services...</p>
+    } @else if (servicesError) {
+      <p class="error">{{ servicesError }}</p>
+    } @else if (publishedServices().length === 0) {
+      <p>No published services available yet.</p>
+    } @else {
+      <ul class="list">
+        @for (service of publishedServices(); track service.id) {
+          <li>
+            <h3>{{ service.name }}</h3>
+            <p>{{ service.description }}</p>
+            <strong>${{ service.price.toFixed(2) }}</strong>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  <section class="panel">
+    <h2>Create Booking Request</h2>
+    <form (ngSubmit)="createBooking()" #bookingFormRef="ngForm">
+      <label for="service">Service</label>
+      <select
+        id="service"
+        name="service_id"
+        [(ngModel)]="bookingForm.service_id"
+        required
+      >
+        <option value="" disabled>Select a service</option>
+        @for (service of publishedServices(); track service.id) {
+          <option [value]="service.id">{{ service.name }}</option>
+        }
+      </select>
+
+      <label for="customer_name">Name</label>
+      <input
+        id="customer_name"
+        name="customer_name"
+        type="text"
+        [(ngModel)]="bookingForm.customer_name"
+        required
+      />
+
+      <label for="customer_email">Email</label>
+      <input
+        id="customer_email"
+        name="customer_email"
+        type="email"
+        [(ngModel)]="bookingForm.customer_email"
+        required
+      />
+
+      <label for="notes">Notes (optional)</label>
+      <textarea
+        id="notes"
+        name="notes"
+        rows="3"
+        [(ngModel)]="bookingForm.notes"
+      ></textarea>
+
+      <button type="submit" [disabled]="isSubmittingBooking || bookingFormRef.invalid">
+        {{ isSubmittingBooking ? 'Submitting...' : 'Submit Booking' }}
+      </button>
+    </form>
+
+    @if (submitError) {
+      <p class="error">{{ submitError }}</p>
+    }
+    @if (submitSuccess) {
+      <p class="success">{{ submitSuccess }}</p>
+    }
+  </section>
+
+  <section class="panel">
+    <div class="panel-header">
+      <h2>Booking Status</h2>
+      <button type="button" (click)="fetchBookings()">Refresh</button>
+    </div>
+
+    @if (isBookingsLoading) {
+      <p>Loading bookings...</p>
+    } @else if (bookingsError) {
+      <p class="error">{{ bookingsError }}</p>
+    } @else if (bookings.length === 0) {
+      <p>No booking requests yet.</p>
+    } @else {
+      <ul class="list">
+        @for (booking of bookings; track booking.id) {
+          <li>
+            <h3>{{ booking.service?.name || ('Service #' + booking.service_id) }}</h3>
+            <p><strong>Customer:</strong> {{ booking.customer_name }} ({{ booking.customer_email }})</p>
+            <p><strong>Status:</strong> {{ booking.status }}</p>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+</main>
